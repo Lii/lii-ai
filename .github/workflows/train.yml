@@ -1,0 +1,52 @@
+# Trains the model from scratch on a GitHub runner, commits the checkpoint,
+# and publishes the demo with it. Run it from the Actions tab.
+name: Train
+
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: Training steps (about 4 seconds each)
+        default: "1100"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: train
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run download
+      # The input goes through an environment variable and is checked, never pasted into the script.
+      - name: Train
+        env:
+          STEPS: ${{ inputs.steps }}
+        run: |
+          [[ "$STEPS" =~ ^[0-9]{1,5}$ ]] || { echo "steps must be a whole number"; exit 1; }
+          npm run train -- --steps "$STEPS" --eval-every 100
+      - run: npm run generate -- --tokens 300 --seed 1 > model/sample.txt
+      - name: Commit the checkpoint
+        env:
+          STEPS: ${{ inputs.steps }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add model/
+          git commit -m "Train Lii AI for $STEPS steps (run $GITHUB_RUN_NUMBER)"
+          git push
+
+  publish:
+    needs: train
+    uses: ./.github/workflows/pages.yml
