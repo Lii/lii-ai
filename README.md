@@ -37,6 +37,37 @@ tokens ─► token embedding + position embedding
 | Context | 128 tokens |
 | Vocabulary | 512 tokens (256 bytes + 256 learned merges) |
 
+## Results
+
+The published model was trained by the **Train** workflow on a standard GitHub Actions runner: 1,100 steps of 8 × 128 tokens, about 0.9 million tokens seen, in 58 minutes on one CPU core.
+
+| Step | Train loss | Validation loss |
+| ---: | ---: | ---: |
+| 0 | | 6.25 |
+| 100 | 4.29 | 4.10 |
+| 300 | 3.73 | 3.83 |
+| 600 | 3.54 | 3.68 |
+| 900 | 3.26 | 3.45 |
+| 1,100 | 3.15 | **3.38** |
+
+Loss is cross-entropy per token in nats. A model that has learned nothing scores ln 512 ≈ 6.24, which is where training starts. A validation loss of 3.38 is a perplexity of about 29: on text it has never seen, the model is as unsure as if it were choosing between 29 tokens instead of 512. The full log is in [`model/train-log.csv`](model/train-log.csv), and a sample of its writing in [`model/sample.txt`](model/sample.txt):
+
+```
+CLARENCE:
+With, it do with me, and ints and sough heard,
+In well thee to thee sild.
+
+DUKE F Senry:
+Warwo, to know, my lords, but he is nothine never!
+
+LADY OKE OF YORK:
+Why, what harm my lord? I'll Hown,
+```
+
+It has learned the shape of a play (speaker names in capitals, a colon, verse lines), common words and phrases ("my lord", "I'll", "what harm"), and half-invented names, which is about what 875,000 parameters and an hour of CPU should buy.
+
+**The run is reproducible.** The same training run on a laptop and on the GitHub runner produced identical losses at every logged step, to four decimal places: the seeded data order, initialisation and arithmetic make the result a function of the code alone.
+
 ## How the maths is checked
 
 There is no autograd, so the backward passes are the part most likely to be wrong, and the part most carefully tested.
@@ -52,12 +83,12 @@ There is no autograd, so the backward passes are the part most likely to be wron
 ```sh
 npm install
 npm run download          # fetches the corpus and checks its SHA-256
-npm run train             # about 70 minutes on one CPU core
+npm run train             # about an hour on one CPU core
 npm run generate -- --prompt "JULIET:" --temperature 0.8
 npm run dev               # the browser demo, after copying model/lii.bin to web/public/
 ```
 
-Training is single-threaded and takes about 4 seconds a step for a batch of 8 × 128 tokens. The **Train** workflow in GitHub Actions runs the same command on a fresh runner, commits the checkpoint and publishes the demo, so the published model is always one anyone can reproduce from this repository.
+Training is single-threaded and takes about 3 seconds a step for a batch of 8 × 128 tokens. The **Train** workflow in GitHub Actions runs the same command on a fresh runner, commits the checkpoint and publishes the demo, so the published model is always one anyone can reproduce from this repository.
 
 ## Design notes
 
