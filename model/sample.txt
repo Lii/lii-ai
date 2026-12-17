@@ -1,0 +1,29 @@
+
+> lii-ai@0.1.0 generate
+> node --import tsx scripts/generate.ts --tokens 300 --seed 1
+
+ROMEO:
+O, wenbee to But must being.
+
+CLARENCE:
+What, and your modompy cannownce.
+
+First Suntoes are my lordsh peace
+Fromis Barnter too: too me,
+Which, you to swor whose: that make you.
+
+CLARENCE:
+With, it do with me, and ints and sough heard,
+In well thee to thee sild.
+
+KING RICKEWARD IIII:
+A king to popher tright, but well.
+
+DUKE F Senry:
+Warwo, to know, my lords, but he is nothine never!
+
+LADY OKE OF YORK:
+Why, what harm my lord? I'll Hown,
+YORThank it foy, my lifs forth,
+Wills the prounderst of quenns to ploul,
+Heral ext times ploration of my grant r
