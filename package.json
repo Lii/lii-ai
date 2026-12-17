@@ -1,0 +1,22 @@
+{
+  "name": "lii-ai",
+  "version": "0.1.0",
+  "description": "A small GPT written from scratch in TypeScript: tokenizer, transformer, backpropagation and training, with no ML libraries",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "download": "node --import tsx scripts/download.ts",
+    "train": "node --import tsx scripts/train.ts",
+    "generate": "node --import tsx scripts/generate.ts",
+    "dev": "vite web",
+    "build": "tsc --noEmit && vite build web",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.0.0"
+  }
+}
