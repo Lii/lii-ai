@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Lii AI: a small GPT written from scratch in TypeScript, running entirely in your browser.">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <title>Lii AI</title>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <p class="eyebrow">A LANGUAGE MODEL, FROM SCRATCH</p>
+        <h1>Lii <span>AI</span></h1>
+        <p class="lead">A small GPT written in plain TypeScript: tokenizer, transformer, backpropagation and training, with no machine learning libraries. It runs here, in your browser, and nothing you type leaves it.</p>
+        <dl class="facts" id="facts">
+          <div><dt>Parameters</dt><dd data-fact="parameters">…</dd></div>
+          <div><dt>Layers × heads</dt><dd data-fact="shape">…</dd></div>
+          <div><dt>Context</dt><dd data-fact="context">…</dd></div>
+          <div><dt>Vocabulary</dt><dd data-fact="vocab">…</dd></div>
+          <div><dt>Validation loss</dt><dd data-fact="loss">…</dd></div>
+        </dl>
+      </header>
+
+      <section class="panel studio">
+        <div class="prompt-row">
+          <label for="prompt">Start it off</label>
+          <div class="chips" id="chips"></div>
+        </div>
+        <textarea id="prompt" rows="3" spellcheck="false">ROMEO:
+</textarea>
+        <div class="controls">
+          <label><span>Temperature <output id="temperature-value">0.80</output></span>
+            <input id="temperature" type="range" min="0.1" max="1.5" step="0.05" value="0.8">
+          </label>
+          <label><span>Length <output id="length-value">300</output> tokens</span>
+            <input id="length" type="range" min="50" max="800" step="50" value="300">
+          </label>
+          <label class="check"><input id="show-tokens" type="checkbox"> Show tokens</label>
+          <div class="buttons">
+            <button id="stop" class="quiet" type="button" disabled>Stop</button>
+            <button id="generate" class="primary" type="button" disabled>Loading model…</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="panel output-panel">
+          <div class="output" id="output" aria-live="polite"><span class="placeholder">The model's writing appears here.</span></div>
+          <p class="status" id="status"></p>
+        </section>
+        <aside class="panel thinking">
+          <h2>Next token</h2>
+          <p class="hint">What the model considered at the last step, after temperature.</p>
+          <ol id="candidates"></ol>
+        </aside>
+      </div>
+
+      <section class="how">
+        <h2>How it works</h2>
+        <ol class="pipeline">
+          <li><strong>Tokenizer</strong><span>Byte pair encoding learns 256 merges of common byte pairs, so " the" is one token, and any text still encodes.</span></li>
+          <li><strong>Embeddings</strong><span>Each token becomes a vector, plus a learned vector for its position.</span></li>
+          <li><strong>Transformer blocks</strong><span>Causal self-attention lets every position look back at earlier ones; an MLP then transforms each position.</span></li>
+          <li><strong>Next-token probabilities</strong><span>The final vectors are scored against every token in the vocabulary and sampled with temperature and top-k.</span></li>
+        </ol>
+        <p class="note">Trained on Shakespeare's plays, so it writes in their style and knows nothing else. It is tiny next to modern models, and that is the point: every step, including the gradients, is hand-written and readable. <a href="https://github.com/Lii/lii-ai">Read the source</a>.</p>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
