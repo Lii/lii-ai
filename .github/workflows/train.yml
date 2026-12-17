@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       steps:
-        description: Training steps (about 4 seconds each)
+        description: Training steps (about 3 seconds each)
         default: "1100"
 
 permissions:
@@ -36,7 +36,7 @@ jobs:
         run: |
           [[ "$STEPS" =~ ^[0-9]{1,5}$ ]] || { echo "steps must be a whole number"; exit 1; }
           npm run train -- --steps "$STEPS" --eval-every 100
-      - run: npm run generate -- --tokens 300 --seed 1 > model/sample.txt
+      - run: npm run --silent generate -- --tokens 300 --seed 1 > model/sample.txt
       - name: Commit the checkpoint
         env:
           STEPS: ${{ inputs.steps }}
