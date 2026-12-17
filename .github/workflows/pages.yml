@@ -1,0 +1,53 @@
+# Builds the demo and publishes it with the latest committed checkpoint.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      has_model: ${{ steps.model.outputs.present }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: model
+        run: echo "present=$([ -f model/lii.bin ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.model.outputs.present == 'true'
+        with:
+          node-version: 22
+      - if: steps.model.outputs.present == 'true'
+        run: |
+          npm install
+          npm run build
+          cp model/lii.bin dist/lii.bin
+      - if: steps.model.outputs.present == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.has_model == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
